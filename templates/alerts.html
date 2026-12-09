@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Alerts{% endblock %}
+{% block heading %}Alerts &amp; Incidents{% endblock %}
+
+{% block topbar_actions %}
+  <a class="btn btn-soc-outline btn-sm" href="{{ url_for('export_csv', severity=filters.severity, status=filters.status, q=filters.search) }}">
+    <i class="bi bi-filetype-csv"></i> <span class="d-none d-sm-inline">CSV</span></a>
+  <a class="btn btn-soc btn-sm" href="{{ url_for('export_pdf', severity=filters.severity, status=filters.status, q=filters.search) }}">
+    <i class="bi bi-filetype-pdf"></i> <span class="d-none d-sm-inline">PDF</span></a>
+{% endblock %}
+
+{% block content %}
+<form class="panel filter-bar" method="get" action="{{ url_for('alerts') }}">
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-md-4">
+      <label class="form-label" for="q">Search</label>
+      <input class="form-control" id="q" name="q" value="{{ filters.search or '' }}" placeholder="IP, username, rule or keyword">
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label" for="severity">Severity</label>
+      <select class="form-select" id="severity" name="severity">
+        <option value="">All</option>
+        {% for s in ('HIGH', 'MEDIUM', 'LOW') %}<option value="{{ s }}" {{ 'selected' if filters.severity == s }}>{{ s }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label" for="status">Status</label>
+      <select class="form-select" id="status" name="status">
+        <option value="">All</option>
+        {% for s in ('Open', 'Investigating', 'Resolved') %}<option value="{{ s }}" {{ 'selected' if filters.status == s }}>{{ s }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button class="btn btn-soc flex-grow-1" type="submit"><i class="bi bi-funnel"></i> Filter</button>
+      <a class="btn btn-soc-outline" href="{{ url_for('alerts') }}" title="Reset filters" aria-label="Reset filters"><i class="bi bi-x-lg"></i></a>
+    </div>
+  </div>
+</form>
+
+<div class="panel mt-3">
+  <div class="panel-head">
+    <h2>{{ alerts|length }} alert{{ 's' if alerts|length != 1 }}</h2>
+    <span class="muted">Select a row to investigate</span>
+  </div>
+  {% if alerts %}
+  <div class="table-responsive">
+    <table class="table soc-table table-hover align-middle mb-0">
+      <thead>
+        <tr><th>#</th><th>Severity</th><th>Timestamp</th><th>IP address</th><th>Username</th>
+            <th>Reason</th><th>Recommended action</th><th>Status</th><th class="text-end">Update status</th></tr>
+      </thead>
+      <tbody>
+      {% for a in alerts %}
+        <tr class="clickable" data-href="{{ url_for('alert_detail', alert_id=a.id) }}">
+          <td class="muted">{{ a.id }}</td>
+          <td><span class="sev sev-{{ a.severity }}">{{ a.severity }}</span></td>
+          <td class="mono nowrap">{{ a.timestamp }}</td>
+          <td class="mono">{{ a.ip_address }}</td>
+          <td class="mono">{{ a.username }}</td>
+          <td class="cell-wide"><strong class="d-block">{{ a.rule_name }}</strong>{{ a.reason }}
+            {% if a.note_count %}<span class="note-badge"><i class="bi bi-chat-left-text"></i> {{ a.note_count }}</span>{% endif %}</td>
+          <td class="cell-wide small">{{ a.recommended_action }}</td>
+          <td><span class="pill pill-{{ a.status|lower }}">{{ a.status }}</span></td>
+          <td class="text-end nowrap no-row-click">
+            <form method="post" action="{{ url_for('change_status', alert_id=a.id) }}" class="status-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+              <select class="form-select form-select-sm" name="status" aria-label="Status for alert {{ a.id }}">
+                {% for s in ('Open', 'Investigating', 'Resolved') %}<option value="{{ s }}" {{ 'selected' if a.status == s }}>{{ s }}</option>{% endfor %}
+              </select>
+              <button class="btn btn-soc-outline btn-xs" type="submit">Save</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty"><i class="bi bi-shield-check"></i>
+      {% if filters.severity or filters.status or filters.search %}
+        <p>No alerts match these filters.</p>
+        <a class="btn btn-soc-outline btn-sm" href="{{ url_for('alerts') }}">Clear filters</a>
+      {% else %}
+        <p>No alerts yet. Analyze a log file to generate detections.</p>
+        <a class="btn btn-soc btn-sm" href="{{ url_for('upload') }}">Go to upload</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

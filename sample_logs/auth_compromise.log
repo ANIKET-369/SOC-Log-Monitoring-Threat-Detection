@@ -1,0 +1,44 @@
+Dec  8 00:36:18 web01 systemd-logind[7041]: New session 241 of user deploy.
+Dec  8 01:16:55 web01 sshd[17113]: Received disconnect from 10.0.0.12 port 34282:11: disconnected by user
+Dec  8 01:30:00 web01 sshd[3791]: Failed password for admin from 203.0.113.99 port 49912 ssh2
+Dec  8 01:30:04 web01 sshd[19286]: Failed password for admin from 203.0.113.99 port 37762 ssh2
+Dec  8 01:30:13 web01 sshd[20867]: Failed password for admin from 203.0.113.99 port 57274 ssh2
+Dec  8 01:30:20 web01 sshd[26417]: Failed password for admin from 203.0.113.99 port 44790 ssh2
+Dec  8 01:30:27 web01 sshd[15762]: Failed password for admin from 203.0.113.99 port 54928 ssh2
+Dec  8 01:30:33 web01 sshd[29185]: Failed password for admin from 203.0.113.99 port 49487 ssh2
+Dec  8 01:30:40 web01 sshd[11006]: Failed password for admin from 203.0.113.99 port 58103 ssh2
+Dec  8 01:30:47 web01 sshd[20976]: Failed password for admin from 203.0.113.99 port 33947 ssh2
+Dec  8 01:30:55 web01 sshd[25993]: Failed password for admin from 203.0.113.99 port 36503 ssh2
+Dec  8 01:30:59 web01 sshd[9671]: Failed password for admin from 203.0.113.99 port 43829 ssh2
+Dec  8 01:31:07 web01 sshd[6146]: Failed password for admin from 203.0.113.99 port 35320 ssh2
+Dec  8 01:31:11 web01 sshd[19087]: Failed password for admin from 203.0.113.99 port 41391 ssh2
+Dec  8 01:31:21 web01 sshd[1087]: Accepted password for admin from 203.0.113.99 port 40258 ssh2
+Dec  8 01:31:54 web01 sshd[14386]: pam_unix(sshd:session): session opened for user admin(uid=1001) by (uid=0)
+Dec  8 01:35:18 web01 CRON[29597]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec  8 02:36:40 web01 CRON[27579]: pam_unix(cron:session): session closed for user root
+Dec  8 04:12:00 web01 sshd[23589]: Failed password for bob from 198.51.100.200 port 59524 ssh2
+Dec  8 04:12:30 web01 sshd[2069]: Failed password for bob from 198.51.100.200 port 49087 ssh2
+Dec  8 04:12:52 web01 sshd[24165]: Failed password for bob from 198.51.100.200 port 48881 ssh2
+Dec  8 04:13:16 web01 sshd[3332]: Failed password for bob from 198.51.100.200 port 59755 ssh2
+Dec  8 04:13:58 web01 sshd[26815]: Accepted password for bob from 198.51.100.200 port 47337 ssh2
+Dec  8 07:23:11 web01 systemd-logind[2491]: New session 155 of user deploy.
+Dec  8 08:40:57 web01 sshd[24177]: Accepted publickey for bob from 10.0.0.27 port 60129 ssh2
+Dec  8 08:41:11 web01 systemd-logind[21182]: New session 223 of user deploy.
+Dec  8 09:05:00 web01 sshd[14930]: Failed password for deploy from 10.0.0.5 port 42964 ssh2
+Dec  8 09:05:10 web01 sshd[18844]: Failed password for deploy from 10.0.0.5 port 37521 ssh2
+Dec  8 09:05:28 web01 sshd[22221]: Accepted publickey for deploy from 10.0.0.5 port 44733 ssh2
+Dec  8 09:16:14 web01 CRON[25342]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec  8 09:49:30 web01 sshd[15272]: Accepted publickey for deploy from 10.0.0.5 port 60465 ssh2
+Dec  8 09:49:52 web01 systemd-logind[29889]: New session 166 of user deploy.
+Dec  8 10:21:05 web01 sshd[12528]: Failed password for alice from 10.0.0.12 port 51678 ssh2
+Dec  8 10:21:17 web01 sshd[9877]: Accepted password for alice from 10.0.0.12 port 59736 ssh2
+Dec  8 11:15:48 web01 sshd[19672]: Accepted publickey for bob from 10.0.0.27 port 60455 ssh2
+Dec  8 11:16:17 web01 systemd-logind[6958]: New session 173 of user deploy.
+Dec  8 13:13:22 web01 sshd[12152]: Accepted publickey for bob from 10.0.0.27 port 46931 ssh2
+Dec  8 13:13:44 web01 CRON[3805]: pam_unix(cron:session): session closed for user root
+Dec  8 15:46:26 web01 sshd[19192]: Accepted publickey for alice from 10.0.0.12 port 62019 ssh2
+Dec  8 15:46:46 web01 sshd[26982]: Received disconnect from 10.0.0.35 port 62166:11: disconnected by user
+Dec  8 17:05:18 web01 sshd[14251]: Accepted publickey for alice from 10.0.0.12 port 44522 ssh2
+Dec  8 17:05:38 web01 systemd-logind[14942]: New session 157 of user deploy.
+Dec  8 17:48:44 web01 sshd[10060]: Received disconnect from 10.0.0.17 port 44180:11: disconnected by user
+Dec  8 23:37:48 web01 CRON[10707]: pam_unix(cron:session): session closed for user root

@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Security Operations Dashboard{% endblock %}
+
+{% block topbar_actions %}
+  <button type="button" class="btn btn-soc-outline btn-sm" id="refreshBtn">
+    <i class="bi bi-arrow-clockwise"></i> <span class="d-none d-sm-inline">Refresh</span></button>
+  <a class="btn btn-soc btn-sm" href="{{ url_for('upload') }}">
+    <i class="bi bi-cloud-upload"></i> <span class="d-none d-sm-inline">Upload logs</span></a>
+{% endblock %}
+
+{% block content %}
+
+{# Threat posture strip - the one memorable element on this page #}
+{% if stats.total_events == 0 %}
+  {% set posture, posture_class, posture_text = 'NO DATA', 'idle', 'Upload a Linux auth log, or analyze a bundled sample, to start monitoring.' %}
+{% elif stats.open_critical > 0 %}
+  {% set posture, posture_class, posture_text = 'CRITICAL', 'high', stats.open_critical ~ ' unresolved HIGH-severity alert' ~ ('s' if stats.open_critical != 1) ~ ' need analyst attention.' %}
+{% elif stats.open_incidents > 0 or stats.investigating > 0 %}
+  {% set posture, posture_class, posture_text = 'ELEVATED', 'medium', (stats.open_incidents + stats.investigating) ~ ' incident' ~ ('s' if (stats.open_incidents + stats.investigating) != 1) ~ ' still open or under investigation.' %}
+{% else %}
+  {% set posture, posture_class, posture_text = 'STABLE', 'low', 'No unresolved incidents. All detected alerts have been resolved.' %}
+{% endif %}
+<section class="posture posture-{{ posture_class }}" aria-label="Threat posture">
+  <div class="posture-level">{{ posture }}</div>
+  <div class="posture-text">
+    <strong>Current threat posture</strong>
+    <span>{{ posture_text }}</span>
+  </div>
+  {% if stats.total_alerts %}
+  <div class="posture-pipeline" title="Incident pipeline">
+    <span class="pill pill-open">{{ stats.open_incidents }} Open</span>
+    <span class="pill pill-investigating">{{ stats.investigating }} Investigating</span>
+    <span class="pill pill-resolved">{{ stats.resolved }} Resolved</span>
+  </div>
+  {% endif %}
+</section>
+
+<div class="row g-3 stat-row">
+  {% set cards = [
+    ('Total security events', stats.total_events, 'bi-activity', 'info', 'Parsed login events'),
+    ('Failed login attempts', stats.failed_logins, 'bi-x-octagon', 'medium', 'Wrong password / key'),
+    ('Successful logins', stats.successful_logins, 'bi-check2-circle', 'low', 'Accepted sessions'),
+    ('Suspicious IP addresses', stats.suspicious_ips, 'bi-globe2', 'medium', 'IPs that triggered alerts'),
+    ('Critical security alerts', stats.critical_alerts, 'bi-shield-exclamation', 'high', stats.open_critical ~ ' still unresolved'),
+  ] %}
+  {% for label, value, icon, tone, hint in cards %}
+  <div class="col-6 col-md-4 col-xl">
+    <div class="stat stat-{{ tone }}">
+      <i class="bi {{ icon }} stat-icon"></i>
+      <div class="stat-value">{{ '{:,}'.format(value) }}</div>
+      <div class="stat-label">{{ label }}</div>
+      <div class="stat-hint">{{ hint }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-12 col-xl-8">
+    <div class="panel h-100">
+      <div class="panel-head"><h2>Login activity over time</h2><span class="muted">events per hour</span></div>
+      <div class="chart-box"><canvas id="timelineChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-xl-4">
+    <div class="panel h-100">
+      <div class="panel-head"><h2>Alerts by severity</h2></div>
+      <div class="chart-box chart-box-sm"><canvas id="severityChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-12 col-md-6 col-xl-4">
+    <div class="panel h-100">
+      <div class="panel-head"><h2>Top sources of failed logins</h2></div>
+      <div class="chart-box chart-box-sm"><canvas id="ipChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-xl-8">
+    <div class="panel h-100">
+      <div class="panel-head"><h2>Suspicious IP addresses</h2>
+        <a href="{{ url_for('alerts') }}" class="link-soft">All alerts</a></div>
+      {% if suspicious_ips %}
+      <div class="table-responsive">
+        <table class="table soc-table align-middle mb-0">
+          <thead><tr><th>IP address</th><th>Highest severity</th><th class="text-end">Alerts</th><th class="text-end">Failed logins</th><th></th></tr></thead>
+          <tbody>
+          {% for ip in suspicious_ips %}
+            <tr>
+              <td class="mono">{{ ip.ip }}</td>
+              <td><span class="sev sev-{{ ip.severity }}">{{ ip.severity }}</span></td>
+              <td class="text-end">{{ ip.alert_count }}</td>
+              <td class="text-end">{{ ip.failed }}</td>
+              <td class="text-end"><a class="btn btn-soc-outline btn-xs" href="{{ url_for('alerts', q=ip.ip) }}">Investigate</a></td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="empty"><i class="bi bi-shield-check"></i><p>No suspicious IP addresses yet.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="panel mt-3">
+  <div class="panel-head"><h2>Latest alerts</h2>
+    <a href="{{ url_for('alerts') }}" class="link-soft">View all</a></div>
+  {% if recent_alerts %}
+  <div class="table-responsive">
+    <table class="table soc-table table-hover align-middle mb-0">
+      <thead><tr><th>Severity</th><th>Time</th><th>IP address</th><th>User</th><th>Rule</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for a in recent_alerts %}
+        <tr class="clickable" data-href="{{ url_for('alert_detail', alert_id=a.id) }}">
+          <td><span class="sev sev-{{ a.severity }}">{{ a.severity }}</span></td>
+          <td class="mono nowrap">{{ a.timestamp }}</td>
+          <td class="mono">{{ a.ip_address }}</td>
+          <td class="mono">{{ a.username }}</td>
+          <td>{{ a.rule_name }}</td>
+          <td><span class="pill pill-{{ a.status|lower }}">{{ a.status }}</span></td>
+          <td class="text-end"><a class="btn btn-soc-outline btn-xs" href="{{ url_for('alert_detail', alert_id=a.id) }}">Open</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty"><i class="bi bi-inbox"></i>
+      <p>No alerts yet. Analyze a log file to see detections here.</p>
+      <a class="btn btn-soc btn-sm" href="{{ url_for('upload') }}">Go to upload</a></div>
+  {% endif %}
+</div>
+
+{% if stats.uploads %}
+<form method="post" action="{{ url_for('reset') }}" class="mt-3 text-end"
+      data-confirm="Delete ALL uploads, events, alerts and notes? This cannot be undone.">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="btn btn-link btn-sm text-danger" type="submit"><i class="bi bi-trash3"></i> Clear all data</button>
+</form>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

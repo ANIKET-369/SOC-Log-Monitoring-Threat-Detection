@@ -1,0 +1,44 @@
+Dec  7 07:08:32 web01 CRON[6008]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec  7 07:47:35 web01 sshd[12861]: Received disconnect from 10.0.0.21 port 58077:11: disconnected by user
+Dec  7 08:07:01 web01 sshd[9024]: Accepted publickey for deploy from 10.0.0.5 port 48024 ssh2
+Dec  7 08:07:20 web01 sshd[2041]: Received disconnect from 10.0.0.11 port 35697:11: disconnected by user
+Dec  7 09:05:13 web01 sshd[17559]: Accepted publickey for alice from 10.0.0.12 port 45247 ssh2
+Dec  7 09:05:19 web01 CRON[15719]: pam_unix(cron:session): session closed for user root
+Dec  7 10:21:05 web01 sshd[21830]: Failed password for alice from 10.0.0.12 port 59714 ssh2
+Dec  7 10:21:17 web01 sshd[6329]: Accepted password for alice from 10.0.0.12 port 53909 ssh2
+Dec  7 10:25:17 web01 CRON[22477]: pam_unix(cron:session): session closed for user root
+Dec  7 10:53:49 web01 CRON[27379]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec  7 11:17:51 web01 sshd[25864]: Accepted publickey for deploy from 10.0.0.5 port 30425 ssh2
+Dec  7 11:18:06 web01 systemd-logind[6094]: New session 358 of user deploy.
+Dec  7 11:22:13 web01 CRON[18502]: pam_unix(cron:session): session closed for user root
+Dec  7 13:48:21 web01 sshd[4039]: Accepted publickey for alice from 10.0.0.12 port 36698 ssh2
+Dec  7 13:48:50 web01 systemd-logind[27447]: New session 50 of user deploy.
+Dec  7 15:25:56 web01 systemd-logind[5575]: New session 330 of user deploy.
+Dec  7 15:46:29 web01 sshd[13403]: Accepted publickey for alice from 10.0.0.12 port 38180 ssh2
+Dec  7 15:46:39 web01 CRON[24087]: pam_unix(cron:session): session closed for user root
+Dec  7 17:02:42 web01 sshd[26331]: Accepted publickey for alice from 10.0.0.12 port 44935 ssh2
+Dec  7 17:03:05 web01 sshd[10108]: Received disconnect from 10.0.0.19 port 36619:11: disconnected by user
+Dec  7 20:10:50 web01 sshd[13504]: Received disconnect from 10.0.0.32 port 34163:11: disconnected by user
+Dec  7 23:15:10 web01 CRON[23433]: pam_unix(cron:session): session closed for user root
+Dec  8 03:15:14 web01 CRON[20282]: pam_unix(cron:session): session closed for user root
+Dec  8 04:46:59 web01 sshd[27460]: Received disconnect from 10.0.0.35 port 45925:11: disconnected by user
+Dec  8 07:00:04 web01 CRON[2029]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec  8 08:29:33 web01 sshd[19128]: Accepted publickey for deploy from 10.0.0.5 port 46476 ssh2
+Dec  8 08:29:38 web01 systemd-logind[4655]: New session 349 of user deploy.
+Dec  8 09:27:10 web01 sshd[1106]: Accepted publickey for bob from 10.0.0.27 port 59735 ssh2
+Dec  8 09:27:31 web01 CRON[29525]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec  8 10:04:32 web01 CRON[18669]: pam_unix(cron:session): session closed for user root
+Dec  8 10:21:05 web01 sshd[15355]: Failed password for alice from 10.0.0.12 port 54472 ssh2
+Dec  8 10:21:17 web01 sshd[15794]: Accepted password for alice from 10.0.0.12 port 63919 ssh2
+Dec  8 10:51:55 web01 CRON[18573]: pam_unix(cron:session): session closed for user root
+Dec  8 11:19:53 web01 sshd[20954]: Accepted publickey for deploy from 10.0.0.5 port 63270 ssh2
+Dec  8 11:20:10 web01 CRON[20626]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec  8 13:12:06 web01 sshd[14470]: Received disconnect from 10.0.0.32 port 53219:11: disconnected by user
+Dec  8 13:31:01 web01 sshd[12894]: Accepted publickey for bob from 10.0.0.27 port 37331 ssh2
+Dec  8 13:31:25 web01 CRON[3806]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec  8 14:08:27 web01 CRON[29655]: pam_unix(cron:session): session closed for user root
+Dec  8 14:55:46 web01 sshd[24862]: Received disconnect from 10.0.0.11 port 33972:11: disconnected by user
+Dec  8 15:31:52 web01 sshd[25923]: Accepted publickey for deploy from 10.0.0.5 port 34535 ssh2
+Dec  8 15:32:31 web01 sshd[19015]: Received disconnect from 10.0.0.13 port 38414:11: disconnected by user
+Dec  8 17:16:33 web01 sshd[7940]: Accepted publickey for alice from 10.0.0.12 port 57730 ssh2
+Dec  8 17:17:12 web01 sshd[23009]: Received disconnect from 10.0.0.17 port 50428:11: disconnected by user

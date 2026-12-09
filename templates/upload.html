@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Upload Logs{% endblock %}
+{% block heading %}Upload &amp; Analyze Logs{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-xl-7">
+    <div class="panel h-100">
+      <div class="panel-head"><h2>Upload a Linux authentication log</h2></div>
+      <form method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data" id="uploadForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="dropzone" id="dropzone" for="logfile">
+          <i class="bi bi-file-earmark-text"></i>
+          <strong id="dropTitle">Drop a log file here, or click to browse</strong>
+          <span class="muted">Accepted: .log or .txt, up to {{ max_mb }} MB (for example <span class="mono">/var/log/auth.log</span>)</span>
+          <input type="file" id="logfile" name="logfile" accept=".log,.txt" hidden required>
+        </label>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <button type="submit" class="btn btn-soc" id="analyzeBtn">
+            <i class="bi bi-search"></i> Analyze file</button>
+          <button type="button" class="btn btn-soc-outline" id="clearFileBtn">Clear selection</button>
+        </div>
+      </form>
+
+      <hr class="soft">
+      <h3 class="h6">What happens next</h3>
+      <ol class="how-list">
+        <li>Each line is read and login events (failed, accepted, invalid user) are extracted.</li>
+        <li>Detection rules look for repeated failures, brute-force bursts and suspicious successes.</li>
+        <li>Every finding becomes an incident you can triage, annotate and export.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-5">
+    <div class="panel h-100">
+      <div class="panel-head"><h2>Try the simulated sample logs</h2></div>
+      <p class="muted small">These files are generated text with reserved example IP addresses. No real systems are involved.</p>
+      {% set descriptions = {
+        'auth_normal.log': 'Normal admin activity. Should raise no alerts.',
+        'auth_bruteforce.log': 'Brute force, password spraying and slow guessing.',
+        'auth_compromise.log': 'Successful logins after failed attempts.',
+        'auth_full_demo.log': 'Everything combined. Best for a demo.'
+      } %}
+      <div class="sample-list">
+      {% for s in samples %}
+        <form method="post" action="{{ url_for('load_sample', name=s) }}" class="sample">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div>
+            <div class="mono">{{ s }}</div>
+            <div class="muted small">{{ descriptions.get(s, 'Sample authentication log.') }}</div>
+          </div>
+          <button type="submit" class="btn btn-soc-outline btn-sm">Analyze</button>
+        </form>
+      {% else %}
+        <div class="empty"><p>No sample files found. Run <span class="mono">python tools/generate_sample_logs.py</span>.</p></div>
+      {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="panel mt-3">
+  <div class="panel-head"><h2>Upload history</h2><span class="muted">{{ uploads|length }} file{{ 's' if uploads|length != 1 }}</span></div>
+  {% if uploads %}
+  <div class="table-responsive">
+    <table class="table soc-table align-middle mb-0">
+      <thead><tr><th>File</th><th>Analyzed at</th><th class="text-end">Lines</th><th class="text-end">Events</th><th class="text-end">Skipped</th><th class="text-end">Alerts</th><th></th></tr></thead>
+      <tbody>
+      {% for u in uploads %}
+        <tr>
+          <td class="mono">{{ u.filename }}</td>
+          <td class="mono nowrap">{{ u.uploaded_at }}</td>
+          <td class="text-end">{{ u.total_lines }}</td>
+          <td class="text-end">{{ u.parsed_events }}</td>
+          <td class="text-end muted" title="Lines that are not login events (cron, systemd, ...)">{{ u.skipped_lines }}</td>
+          <td class="text-end">{{ u.alert_count }}</td>
+          <td class="text-end">
+            <form method="post" action="{{ url_for('delete_upload', upload_id=u.id) }}" class="d-inline"
+                  data-confirm="Delete this upload and all of its alerts and notes?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-outline-danger btn-xs" type="submit"><i class="bi bi-trash3"></i> Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty"><i class="bi bi-clock-history"></i><p>Nothing analyzed yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

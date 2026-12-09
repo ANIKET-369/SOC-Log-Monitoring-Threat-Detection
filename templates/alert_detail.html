@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Incident #{{ alert.id }}{% endblock %}
+{% block heading %}Incident #{{ alert.id }}{% endblock %}
+
+{% block topbar_actions %}
+  <a class="btn btn-soc-outline btn-sm" href="{{ url_for('alerts') }}"><i class="bi bi-arrow-left"></i> <span class="d-none d-sm-inline">Back to alerts</span></a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-xl-8">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>{{ alert.rule_name }}</h2>
+        <span class="sev sev-{{ alert.severity }}">{{ alert.severity }}</span>
+      </div>
+      <dl class="detail-grid">
+        <div><dt>Timestamp</dt><dd class="mono">{{ alert.timestamp }}</dd></div>
+        <div><dt>IP address</dt><dd class="mono">{{ alert.ip_address or 'unknown' }}</dd></div>
+        <div><dt>Username</dt><dd class="mono">{{ alert.username or 'unknown' }}</dd></div>
+        <div><dt>Source file</dt><dd class="mono">{{ alert.source_file }}</dd></div>
+        <div><dt>MITRE ATT&amp;CK</dt><dd>{{ alert.mitre_technique or 'n/a' }}</dd></div>
+        <div><dt>Last updated</dt><dd class="mono">{{ alert.updated_at }}</dd></div>
+      </dl>
+      <h3 class="h6 mt-3">Why this alert fired</h3>
+      <p>{{ alert.reason }}</p>
+      <h3 class="h6">Recommended action</h3>
+      <p class="callout">{{ alert.recommended_action }}</p>
+    </div>
+
+    <div class="panel mt-3" id="notes">
+      <div class="panel-head"><h2>Investigation notes</h2><span class="muted">{{ notes|length }}</span></div>
+      <form method="post" action="{{ url_for('add_note', alert_id=alert.id) }}" class="mb-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-2">
+          <div class="col-12 col-md-4">
+            <label class="form-label" for="analyst">Analyst name</label>
+            <input class="form-control" id="analyst" name="analyst" maxlength="60" placeholder="e.g. A. Sharma">
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="note">Note</label>
+            <textarea class="form-control" id="note" name="note" rows="3" maxlength="2000" required
+                      placeholder="What did you check? Which IP lookups, firewall actions or user contacts?"></textarea>
+          </div>
+        </div>
+        <button class="btn btn-soc mt-2" type="submit"><i class="bi bi-journal-plus"></i> Save note</button>
+      </form>
+      {% for n in notes %}
+        <div class="note">
+          <div class="note-meta"><strong>{{ n.analyst }}</strong><span class="mono">{{ n.created_at }}</span></div>
+          <div class="note-body">{{ n.note }}</div>
+        </div>
+      {% else %}
+        <div class="empty"><i class="bi bi-journal-text"></i><p>No notes yet. Record what you investigated.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <div class="panel">
+      <div class="panel-head"><h2>Incident status</h2>
+        <span class="pill pill-{{ alert.status|lower }}">{{ alert.status }}</span></div>
+      <form method="post" action="{{ url_for('change_status', alert_id=alert.id) }}" class="status-buttons">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% for s in statuses %}
+          <button type="submit" name="status" value="{{ s }}"
+                  class="btn btn-status btn-status-{{ s|lower }} {{ 'active' if alert.status == s }}"
+                  {{ 'disabled' if alert.status == s }}>
+            <i class="bi {{ {'Open': 'bi-circle', 'Investigating': 'bi-search', 'Resolved': 'bi-check-circle'}[s] }}"></i> {{ s }}
+          </button>
+        {% endfor %}
+      </form>
+    </div>
+
+    <div class="panel mt-3">
+      <div class="panel-head"><h2>Related log events</h2><span class="muted">same IP, latest {{ events|length }}</span></div>
+      <div class="evidence">
+        {% for e in events %}
+          <div class="evidence-row">
+            <span class="mono muted">{{ e.timestamp[11:] }}</span>
+            <span class="ev ev-{{ e.event_type }}">{{ e.event_type.replace('_', ' ') }}</span>
+            <span class="mono">{{ e.username }}</span>
+          </div>
+        {% else %}
+          <div class="empty"><p>No related events.</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
